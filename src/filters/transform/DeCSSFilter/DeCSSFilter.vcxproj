@@ -39,6 +39,7 @@
     <RootNamespace>DeCSSFilter</RootNamespace>
     <Keyword>MFCProj</Keyword>
     <ProjectName>DeCSSFilter</ProjectName>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <Import Project="..\..\..\platform.props" />
@@ -49,6 +50,9 @@
   </PropertyGroup>
   <PropertyGroup Condition="$(Configuration.Contains('Filter'))" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">

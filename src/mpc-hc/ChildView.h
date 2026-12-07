@@ -48,6 +48,7 @@ protected:
     afx_msg void OnSize(UINT nType, int cx, int cy);
     afx_msg LRESULT OnNcHitTest(CPoint point);
     afx_msg void OnNcLButtonDown(UINT nHitTest, CPoint point);
+    afx_msg void OnMouseMove(UINT nFlags, CPoint point);
 public:
     afx_msg BOOL OnEraseBkgnd(CDC* pDC);
 };

@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include "NavOverlayBtn.h"
 #include "ChildView.h"
 #include "DVBChannel.h"
 #include "DebugShadersDlg.h"
@@ -183,6 +184,10 @@ public:
         AUTOFIT_TIMEOUT
     };
     OneTimeTimerPool<TimerOneTimeSubscriber> m_timerOneTime;
+
+    CNavOverlayBtn m_wndPrevBtn;
+    CNavOverlayBtn m_wndNextBtn;
+    void UpdateNavOverlayPositions();
 
 private:
     EventClient m_eventc;

@@ -1016,6 +1016,10 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         m_api.m_media_trans_control.Init(this);
     }
 
+    // Para avançar/retroceder ARQUIVO (estilo Windows Fotos):
+    m_wndPrevBtn.Create(this, FALSE, ID_NAVIGATE_SKIPBACK);
+    m_wndNextBtn.Create(this, TRUE,  ID_NAVIGATE_SKIPFORWARD);
+
     return 0;
 }
 
@@ -1083,6 +1087,24 @@ LRESULT CMainFrame::OnLAVPropPageCallback(WPARAM, LPARAM lParam)
         m_bLAVPropPageOpen = false;
     }
     return 0;
+}
+
+void CMainFrame::UpdateNavOverlayPositions()
+{
+    if (!m_wndView.GetSafeHwnd() || !m_wndPrevBtn.GetSafeHwnd() || !m_wndNextBtn.GetSafeHwnd()) {
+        return;
+    }
+
+    CRect rcView;
+    m_wndView.GetWindowRect(&rcView);
+
+    const int btnW = 44;
+    const int btnH = 88;
+    const int margin = 16;
+    int topY = rcView.top + (rcView.Height() - btnH) / 2;
+
+    m_wndPrevBtn.SetWindowPos(&wndTop, rcView.left + margin, topY, btnW, btnH, SWP_NOACTIVATE);
+    m_wndNextBtn.SetWindowPos(&wndTop, rcView.right - margin - btnW, topY, btnW, btnH, SWP_NOACTIVATE);
 }
 
 void CMainFrame::OnDestroy()
@@ -1736,6 +1758,7 @@ void CMainFrame::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
 
 void CMainFrame::OnMove(int x, int y)
 {
+
     __super::OnMove(x, y);
 
     if (m_bWasSnapped && IsZoomed()) {
@@ -1750,6 +1773,8 @@ void CMainFrame::OnMove(int x, int y)
     }
 
     OSDBarSetPos();
+
+    UpdateNavOverlayPositions();
 }
 
 void CMainFrame::OnEnterSizeMove()
@@ -1821,7 +1846,8 @@ void CMainFrame::OnMoving(UINT fwSide, LPRECT pRect)
 }
 
 void CMainFrame::OnSize(UINT nType, int cx, int cy)
-{
+{  
+
     if (nType == SIZE_MINIMIZED) {
         // Like locking the session (see OnSessionChange): video that nobody can see is paused,
         // audio keeps playing, since minimizing is how people listen in the background.
@@ -1855,6 +1881,8 @@ void CMainFrame::OnSize(UINT nType, int cx, int cy)
     if (nType != SIZE_MINIMIZED) {
         OSDBarSetPos();
     }
+
+    UpdateNavOverlayPositions();
 }
 
 void CMainFrame::OnSizing(UINT nSide, LPRECT lpRect)
@@ -5482,14 +5510,13 @@ void CMainFrame::OnDropFiles(std::list<CStringW>& slFiles, DROPEFFECT dropEffect
         return;
     }
 
-    // an append leaves the current file playing
-    if (!bAppend && GetMediaState() == State_Running) {
+    if (GetMediaState() == State_Running) {
         MediaControlPause(true);
     }
 
     // load http url with youtube-dl, if available
     if (m_cmdline.CanSendToYoutubeDL(slFiles.front())) {
-        if (!bAppend && !CloseMediaBeforeOpen()) {
+        if (!CloseMediaBeforeOpen()) {
             return;
         }
         if (m_cmdline.ProcessYoutubeDLURL(slFiles.front(), bAppend)) {

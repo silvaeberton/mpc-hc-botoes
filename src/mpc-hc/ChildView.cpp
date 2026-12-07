@@ -115,6 +115,7 @@ BEGIN_MESSAGE_MAP(CChildView, CMouseWndWithArtView)
     ON_WM_SIZE()
     ON_WM_NCHITTEST()
     ON_WM_NCLBUTTONDOWN()
+    ON_WM_MOUSEMOVE()
 END_MESSAGE_MAP()
 
 void CChildView::OnPaint()
@@ -208,4 +209,22 @@ void CChildView::OnNcLButtonDown(UINT nHitTest, CPoint point)
 
 BOOL CChildView::OnEraseBkgnd(CDC* pDC) {
     return __super::OnEraseBkgnd(pDC);
+}
+
+void CChildView::OnMouseMove(UINT nFlags, CPoint point)
+{
+    __super::OnMouseMove(nFlags, point);
+
+    CRect rc;
+    GetClientRect(&rc);
+
+    const int hoverZone = 80;
+    BOOL bShowLeft = (point.x >= 0 && point.x <= hoverZone);
+    BOOL bShowRight = (point.x >= rc.Width() - hoverZone && point.x <= rc.Width());
+
+    if (m_pMainFrame) {
+        m_pMainFrame->UpdateNavOverlayPositions();
+        m_pMainFrame->m_wndPrevBtn.ShowOverlay(bShowLeft);
+        m_pMainFrame->m_wndNextBtn.ShowOverlay(bShowRight);
+    }
 }

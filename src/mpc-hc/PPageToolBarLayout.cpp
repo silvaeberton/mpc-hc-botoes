@@ -94,12 +94,13 @@ void CPPageToolBarLayout::LoadToolBarButtons() {
     }
 
     int i = 0;
-    for (auto &[index, id] : idsSortedByIndex) {
+
+    for (auto& [svgIdx, id] : idsSortedByIndex) {
         auto& bInfo = supportedButtons[id];
-        int index = m_list_inactive.InsertItem(LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, i++, tb.GetStringFromID(id), 0, 0, DescriptiveIcon(id), id);
-        if (index == 0) {
-            m_list_inactive.SetItemState(index, LVIS_SELECTED, LVIS_SELECTED);
-            m_list_inactive.SetSelectionMark(index);
+        int itemIndex = m_list_inactive.InsertItem(LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, i++, tb.GetStringFromID(id), 0, 0, DescriptiveIcon(id), id);
+        if (itemIndex == 0) {
+            m_list_inactive.SetItemState(itemIndex, LVIS_SELECTED, LVIS_SELECTED);
+            m_list_inactive.SetSelectionMark(itemIndex);
         }
     }
 }
